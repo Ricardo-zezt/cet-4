@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>四级单词冲刺挑战</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #4a00e0, #8e2de2);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4a00e0;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #6c757d;
+        }
+        
+        .game-container {
+            padding: 20px;
+            min-height: 400px;
+        }
+        
+        .mode-selector {
+            display: flex;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .mode-btn {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            background-color: #e9ecef;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .mode-btn.active {
+            background-color: #4a00e0;
+            color: white;
+        }
+        
+        .question-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        
+        .question-text {
+            font-size: 22px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .option {
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .option:hover {
+            background-color: #f8f9fa;
+            transform: translateY(-2px);
+        }
+        
+        .option.correct {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        
+        .option.wrong {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        
+        .spelling-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .spelling-input:focus {
+            border-color: #4a00e0;
+            outline: none;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            background-color: #4a00e0;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .btn:hover {
+            background-color: #3a00b0;
+            transform: translateY(-2px);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .feedback {
+            text-align: center;
+            font-size: 18px;
+            margin-top: 15px;
+            min-height: 27px;
+        }
+        
+        .correct-feedback {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .wrong-feedback {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #4a00e0, #8e2de2);
+            border-radius: 5px;
+            transition: width 0.3s;
+        }
+        
+        .timer {
+            text-align: center;
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 10px;
+        }
+        
+        .completion-message {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .completion-message h2 {
+            color: #4a00e0;
+            margin-bottom: 15px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 600px) {
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+            
+            .question-text {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>四级单词冲刺挑战</h1>
+            <div class="subtitle">两天内掌握四级全部词汇</div>
+        </header>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="correct-count">0</div>
+                <div class="stat-label">已掌握</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="total-count">0</div>
+                <div class="stat-label">总单词</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="streak">0</div>
+                <div class="stat-label">连续正确</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="accuracy">0%</div>
+                <div class="stat-label">正确率</div>
+            </div>
+        </div>
+        
+        <div class="timer" id="timer">学习时间: 00:00:00</div>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress" style="width: 0%"></div>
+        </div>
+        
+        <div class="game-container">
+            <div class="mode-selector">
+                <button class="mode-btn active" id="mode-choice">看词选义</button>
+                <button class="mode-btn" id="mode-spelling">单词拼写</button>
+            </div>
+            
+            <div id="choice-game">
+                <div class="question-container">
+                    <div class="question-text" id="word-display">单词将显示在这里</div>
+                    <div class="options-container" id="options-container">
+                        <!-- 选项将通过JavaScript动态生成 -->
+                    </div>
+                    <button class="btn" id="next-btn">下一个</button>
+                    <div class="feedback" id="choice-feedback"></div>
+                </div>
+            </div>
+            
+            <div id="spelling-game" class="hidden">
+                <div class="question-container">
+                    <div class="question-text" id="meaning-display">中文释义将显示在这里</div>
+                    <input type="text" class="spelling-input" id="spelling-input" placeholder="请输入英文单词">
+                    <button class="btn" id="check-btn">检查</button>
+                    <div class="feedback" id="spelling-feedback"></div>
+                </div>
+            </div>
+            
+            <div id="completion-message" class="completion-message hidden">
+                <h2>恭喜！你已完成今天的学习任务！</h2>
+                <p>你已掌握 <span id="final-count">0</span> 个单词，正确率为 <span id="final-accuracy">0%</span></p>
+                <p>连续正确最高记录: <span id="final-streak">0</span> 个单词</p>
+                <button class="btn" id="restart-btn">重新开始</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 四级单词库（示例单词，实际应包含更多四级词汇）
+        const wordList = [
+            { word: "abandon", meaning: "抛弃，放弃" },
+            { word: "ability", meaning: "能力，才能" },
+            { word: "abnormal", meaning: "反常的，异常的" },
+            { word: "abolish", meaning: "废除，取消" },
+            { word: "abroad", meaning: "在国外，到国外" },
+            { word: "abrupt", meaning: "突然的，意外的" },
+            { word: "absence", meaning: "缺席，缺乏" },
+            { word: "absolute", meaning: "绝对的，完全的" },
+            { word: "absorb", meaning: "吸收，吸引" },
+            { word: "abstract", meaning: "抽象的" },
+            { word: "abundant", meaning: "丰富的，充裕的" },
+            { word: "academic", meaning: "学术的，学院的" },
+            { word: "accent", meaning: "口音，重音" },
+            { word: "accept", meaning: "接受，同意" },
+            { word: "access", meaning: "通道，使用权" },
+            { word: "accommodate", meaning: "容纳，提供住宿" },
+            { word: "accompany", meaning: "陪伴，伴随" },
+            { word: "accomplish", meaning: "完成，实现" },
+            { word: "account", meaning: "账户，解释" },
+            { word: "accurate", meaning: "准确的，精确的" }
+        ];
+
+        // 游戏状态
+        let gameState = {
+            currentMode: 'choice', // 'choice' 或 'spelling'
+            currentWordIndex: 0,
+            correctAnswers: 0,
+            totalAnswers: 0,
+            currentStreak: 0,
+            maxStreak: 0,
+            startTime: new Date(),
+            learnedWords: new Set(),
+            wordPool: [...wordList]
+        };
+
+        // DOM 元素
+        const modeChoiceBtn = document.getElementById('mode-choice');
+        const modeSpellingBtn = document.getElementById('mode-spelling');
+        const choiceGame = document.getElementById('choice-game');
+        const spellingGame = document.getElementById('spelling-game');
+        const wordDisplay = document.getElementById('word-display');
+        const meaningDisplay = document.getElementById('meaning-display');
+        const optionsContainer = document.getElementById('options-container');
+        const spellingInput = document.getElementById('spelling-input');
+        const nextBtn = document.getElementById('next-btn');
+        const checkBtn = document.getElementById('check-btn');
+        const choiceFeedback = document.getElementById('choice-feedback');
+        const spellingFeedback = document.getElementById('spelling-feedback');
+        const correctCount = document.getElementById('correct-count');
+        const totalCount = document.getElementById('total-count');
+        const streakDisplay = document.getElementById('streak');
+        const accuracyDisplay = document.getElementById('accuracy');
+        const progressBar = document.getElementById('progress');
+        const timerDisplay = document.getElementById('timer');
+        const completionMessage = document.getElementById('completion-message');
+        const finalCount = document.getElementById('final-count');
+        const finalAccuracy = document.getElementById('final-accuracy');
+        const finalStreak = document.getElementById('final-streak');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // 初始化游戏
+        function initGame() {
+            shuffleArray(gameState.wordPool);
+            updateStats();
+            startTimer();
+            loadNextWord();
+            
+            // 事件监听
+            modeChoiceBtn.addEventListener('click', () => switchMode('choice'));
+            modeSpellingBtn.addEventListener('click', () => switchMode('spelling'));
+            nextBtn.addEventListener('click', loadNextWord);
+            checkBtn.addEventListener('click', checkSpelling);
+            spellingInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') checkSpelling();
+            });
+            restartBtn.addEventListener('click', restartGame);
+        }
+
+        // 切换游戏模式
+        function switchMode(mode) {
+            gameState.currentMode = mode;
+            
+            if (mode === 'choice') {
+                modeChoiceBtn.classList.add('active');
+                modeSpellingBtn.classList.remove('active');
+                choiceGame.classList.remove('hidden');
+                spellingGame.classList.add('hidden');
+            } else {
+                modeChoiceBtn.classList.remove('active');
+                modeSpellingBtn.classList.add('active');
+                choiceGame.classList.add('hidden');
+                spellingGame.classList.remove('hidden');
+            }
+            
+            loadNextWord();
+        }
+
+        // 加载下一个单词
+        function loadNextWord() {
+            // 检查是否完成所有单词
+            if (gameState.currentWordIndex >= gameState.wordPool.length) {
+                showCompletionMessage();
+                return;
+            }
+            
+            const currentWord = gameState.wordPool[gameState.currentWordIndex];
+            
+            if (gameState.currentMode === 'choice') {
+                // 看词选义模式
+                wordDisplay.textContent = currentWord.word;
+                choiceFeedback.textContent = '';
+                choiceFeedback.className = 'feedback';
+                nextBtn.disabled = true;
+                
+                // 生成选项
+                generateOptions(currentWord);
+            } else {
+                // 单词拼写模式
+                meaningDisplay.textContent = currentWord.meaning;
+                spellingInput.value = '';
+                spellingFeedback.textContent = '';
+                spellingFeedback.className = 'feedback';
+                checkBtn.disabled = false;
+                spellingInput.disabled = false;
+                spellingInput.focus();
+            }
+            
+            updateProgress();
+        }
+
+        // 生成选项（看词选义模式）
+        function generateOptions(correctWord) {
+            optionsContainer.innerHTML = '';
+            
+            // 创建选项数组，包含正确答案
+            const options = [correctWord.meaning];
+            
+            // 添加错误选项
+            while (options.length < 4) {
+                const randomIndex = Math.floor(Math.random() * gameState.wordPool.length);
+                const randomMeaning = gameState.wordPool[randomIndex].meaning;
+                
+                if (!options.includes(randomMeaning)) {
+                    options.push(randomMeaning);
+                }
+            }
+            
+            // 随机排序选项
+            shuffleArray(options);
+            
+            // 创建选项元素
+            options.forEach(option => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.addEventListener('click', () => selectOption(optionElement, option === correctWord.meaning));
+                optionsContainer.appendChild(optionElement);
+            });
+        }
+
+        // 选择选项（看词选义模式）
+        function selectOption(optionElement, isCorrect) {
+            // 禁用所有选项
+            const allOptions = document.querySelectorAll('.option');
+            allOptions.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+            });
+            
+            // 显示正确/错误反馈
+            if (isCorrect) {
+                optionElement.classList.add('correct');
+                choiceFeedback.textContent = '正确！';
+                choiceFeedback.className = 'feedback correct-feedback';
+                gameState.correctAnswers++;
+                gameState.currentStreak++;
+                gameState.learnedWords.add(gameState.wordPool[gameState.currentWordIndex].word);
+            } else {
+                optionElement.classList.add('wrong');
+                choiceFeedback.textContent = `错误！正确答案是: ${gameState.wordPool[gameState.currentWordIndex].meaning}`;
+                choiceFeedback.className = 'feedback wrong-feedback';
+                gameState.currentStreak = 0;
+                
+                // 标记正确答案
+                allOptions.forEach(opt => {
+                    if (opt.textContent === gameState.wordPool[gameState.currentWordIndex].meaning) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+            
+            gameState.totalAnswers++;
+            gameState.currentWordIndex++;
+            gameState.maxStreak = Math.max(gameState.maxStreak, gameState.currentStreak);
+            
+            updateStats();
+            nextBtn.disabled = false;
+        }
+
+        // 检查拼写（单词拼写模式）
+        function checkSpelling() {
+            const userAnswer = spellingInput.value.trim().toLowerCase();
+            const correctWord = gameState.wordPool[gameState.currentWordIndex].word.toLowerCase();
+            
+            if (userAnswer === correctWord) {
+                spellingFeedback.textContent = '正确！';
+                spellingFeedback.className = 'feedback correct-feedback';
+                gameState.correctAnswers++;
+                gameState.currentStreak++;
+                gameState.learnedWords.add(gameState.wordPool[gameState.currentWordIndex].word);
+            } else {
+                spellingFeedback.textContent = `错误！正确答案是: ${gameState.wordPool[gameState.currentWordIndex].word}`;
+                spellingFeedback.className = 'feedback wrong-feedback';
+                gameState.currentStreak = 0;
+            }
+            
+            gameState.totalAnswers++;
+            gameState.currentWordIndex++;
+            gameState.maxStreak = Math.max(gameState.maxStreak, gameState.currentStreak);
+            
+            updateStats();
+            checkBtn.disabled = true;
+            spellingInput.disabled = true;
+            
+            // 1秒后自动加载下一个单词
+            setTimeout(loadNextWord, 1000);
+        }
+
+        // 更新统计信息
+        function updateStats() {
+            correctCount.textContent = gameState.learnedWords.size;
+            totalCount.textContent = gameState.wordPool.length;
+            streakDisplay.textContent = gameState.currentStreak;
+            
+            const accuracy = gameState.totalAnswers > 0 ? 
+                Math.round((gameState.correctAnswers / gameState.totalAnswers) * 100) : 0;
+            accuracyDisplay.textContent = `${accuracy}%`;
+        }
+
+        // 更新进度条
+        function updateProgress() {
+            const progress = (gameState.currentWordIndex / gameState.wordPool.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // 显示完成消息
+        function showCompletionMessage() {
+            choiceGame.classList.add('hidden');
+            spellingGame.classList.add('hidden');
+            completionMessage.classList.remove('hidden');
+            
+            const accuracy = gameState.totalAnswers > 0 ? 
+                Math.round((gameState.correctAnswers / gameState.totalAnswers) * 100) : 0;
+                
+            finalCount.textContent = gameState.learnedWords.size;
+            finalAccuracy.textContent = `${accuracy}%`;
+            finalStreak.textContent = gameState.maxStreak;
+        }
+
+        // 重新开始游戏
+        function restartGame() {
+            gameState = {
+                currentMode: 'choice',
+                currentWordIndex: 0,
+                correctAnswers: 0,
+                totalAnswers: 0,
+                currentStreak: 0,
+                maxStreak: 0,
+                startTime: new Date(),
+                learnedWords: new Set(),
+                wordPool: [...wordList]
+            };
+            
+            shuffleArray(gameState.wordPool);
+            completionMessage.classList.add('hidden');
+            choiceGame.classList.remove('hidden');
+            spellingGame.classList.add('hidden');
+            modeChoiceBtn.classList.add('active');
+            modeSpellingBtn.classList.remove('active');
+            
+            updateStats();
+            loadNextWord();
+        }
+
+        // 计时器
+        function startTimer() {
+            setInterval(() => {
+                const now = new Date();
+                const diff = now - gameState.startTime;
+                
+                const hours = Math.floor(diff / 3600000);
+                const minutes = Math.floor((diff % 3600000) / 60000);
+                const seconds = Math.floor((diff % 60000) / 1000);
+                
+                timerDisplay.textContent = `学习时间: ${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        // 辅助函数：随机打乱数组
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // 初始化游戏
+        window.onload = initGame;
+    </script>
+</body>
+</html>
